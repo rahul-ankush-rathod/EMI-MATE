@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EMI Mate — Premium Personal EMI Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop Sidebar Navigation -->
+    <aside class="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <i data-lucide="wallet"></i>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">EMI Mate</span>
+          <span class="brand-sub">Personal Finance</span>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="emis">
+          <i data-lucide="credit-card"></i>
+          <span>My EMIs</span>
+        </button>
+        <button class="nav-item" data-view="payments">
+          <i data-lucide="check-circle-2"></i>
+          <span>Payments</span>
+        </button>
+        <button class="nav-item" data-view="calendar">
+          <i data-lucide="calendar-days"></i>
+          <span>Calendar</span>
+        </button>
+        <button class="nav-item" data-view="analytics">
+          <i data-lucide="bar-chart-3"></i>
+          <span>Analytics</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <i data-lucide="settings"></i>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-primary btn-block" id="sidebarAddEmiBtn">
+          <i data-lucide="plus"></i>
+          <span>Add New EMI</span>
+        </button>
+        <button class="theme-toggle-btn" id="sidebarThemeBtn" aria-label="Toggle theme">
+          <i data-lucide="moon" id="sidebarThemeIcon"></i>
+          <span id="sidebarThemeLabel">Dark Mode</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="mobile-brand">
+            <div class="brand-logo sm"><i data-lucide="wallet"></i></div>
+            <span class="brand-name">EMI Mate</span>
+          </div>
+          <h1 class="page-title" id="pageTitle">Dashboard</h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn" id="topbarNotifyBtn" title="Check Reminders" aria-label="Check reminders">
+            <i data-lucide="bell"></i>
+            <span class="badge-dot hidden" id="notifyDot"></span>
+          </button>
+          <button class="icon-btn mobile-only" id="mobileThemeBtn" aria-label="Toggle theme">
+            <i data-lucide="moon" id="mobileThemeIcon"></i>
+          </button>
+          <button class="btn btn-primary btn-sm" id="topbarAddEmiBtn">
+            <i data-lucide="plus"></i>
+            <span class="hide-xs">Add EMI</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <main class="content">
+        <!-- 1. DASHBOARD VIEW -->
+        <section class="view active" id="view-dashboard">
+          <div class="stats-grid">
+            <div class="stat-card accent-indigo">
+              <div class="stat-header">
+                <span class="stat-label">Monthly Commitment</span>
+                <div class="stat-icon"><i data-lucide="calendar-clock"></i></div>
+              </div>
+              <div class="stat-value" id="statMonthlyCommitment">₹0</div>
+              <div class="stat-meta" id="statActiveCount">0 active EMIs</div>
+            </div>
+
+            <div class="stat-card accent-green">
+              <div class="stat-header">
+                <span class="stat-label">Total Paid</span>
+                <div class="stat-icon"><i data-lucide="trending-up"></i></div>
+              </div>
+              <div class="stat-value" id="statTotalPaid">₹0</div>
+              <div class="stat-meta" id="statCompletedCount">0 completed EMIs</div>
+            </div>
+
+            <div class="stat-card accent-orange">
+              <div class="stat-header">
+                <span class="stat-label">Total Outstanding</span>
+                <div class="stat-icon"><i data-lucide="hourglass"></i></div>
+              </div>
+              <div class="stat-value" id="statTotalOutstanding">₹0</div>
+              <div class="stat-meta" id="statOverallPctMeta">0% repaid overall</div>
+            </div>
+
+            <div class="stat-card accent-blue">
+              <div class="stat-header">
+                <span class="stat-label">Overall Repayment</span>
+                <div class="stat-icon"><i data-lucide="pie-chart"></i></div>
+              </div>
+              <div class="stat-value" id="statRepaymentPct">0%</div>
+              <div class="progress-bar mt-2">
+                <div class="progress-fill success" id="statOverallProgressBar" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dashboard Split Grid -->
+          <div class="dashboard-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Upcoming Payments</h2>
+                  <p class="card-subtitle">Pending & overdue installments</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" data-goto="payments">View All</button>
+              </div>
+              <div id="upcomingPaymentsList" class="item-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Recently Paid</h2>
+                  <p class="card-subtitle">Latest cleared installments</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" data-goto="payments">History</button>
+              </div>
+              <div id="recentPaymentsList" class="item-list"></div>
+            </div>
+          </div>
+
+          <div class="card mt-4">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Active EMI Progress</h2>
+                <p class="card-subtitle">Snapshot of your ongoing loans</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" data-goto="emis">Manage EMIs</button>
+            </div>
+            <div id="dashboardEmiProgressList" class="progress-list"></div>
+          </div>
+        </section>
+
+        <!-- 2. MY EMIS VIEW -->
+        <section class="view" id="view-emis">
+          <div class="toolbar">
+            <div class="search-box">
+              <i data-lucide="search"></i>
+              <input type="text" id="emiSearchInput" placeholder="Search by EMI name or lender..." />
+            </div>
+            <div class="filter-group">
+              <select id="emiCategoryFilter" class="select-input" aria-label="Filter by category">
+                <option value="all">All Categories</option>
+                <option value="Car Loan">Car Loan</option>
+                <option value="Personal Loan">Personal Loan</option>
+                <option value="Home Loan">Home Loan</option>
+                <option value="Credit Card">Credit Card</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Other">Other</option>
+              </select>
+              <select id="emiStatusFilter" class="select-input" aria-label="Filter by status">
+                <option value="all">All Status</option>
+                <option value="active">Active</option>
+                <option value="completed">Completed</option>
+              </select>
+              <select id="emiSortSelect" class="select-input" aria-label="Sort EMIs">
+                <option value="nextDue">Sort: Next Due Date</option>
+                <option value="amountDesc">Sort: Amount (High-Low)</option>
+                <option value="amountAsc">Sort: Amount (Low-High)</option>
+                <option value="name">Sort: Name (A-Z)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="emiCardsGrid" class="emi-grid"></div>
+        </section>
+
+        <!-- 3. PAYMENTS VIEW -->
+        <section class="view" id="view-payments">
+          <div class="toolbar">
+            <div class="filter-group full-width">
+              <select id="payMonthFilter" class="select-input" aria-label="Filter by month">
+                <option value="all">All Months</option>
+              </select>
+              <select id="payYearFilter" class="select-input" aria-label="Filter by year">
+                <option value="all">All Years</option>
+              </select>
+              <select id="payEmiFilter" class="select-input" aria-label="Filter by EMI">
+                <option value="all">All EMIs</option>
+              </select>
+              <select id="payStatusFilter" class="select-input" aria-label="Filter by payment status">
+                <option value="all">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="overdue">Overdue</option>
+                <option value="paid">Paid</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>EMI & Lender</th>
+                    <th>Installment</th>
+                    <th>Due Date</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Paid On</th>
+                    <th class="text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="paymentsTableBody"></tbody>
+              </table>
+            </div>
+            <div id="paymentsMobileList" class="mobile-payments-list"></div>
+          </div>
+        </section>
+
+        <!-- 4. CALENDAR VIEW -->
+        <section class="view" id="view-calendar">
+          <div class="calendar-layout">
+            <div class="card calendar-card">
+              <div class="calendar-header">
+                <button class="icon-btn" id="calPrevMonthBtn" aria-label="Previous month">
+                  <i data-lucide="chevron-left"></i>
+                </button>
+                <h2 id="calMonthYearLabel" class="calendar-title">Month Year</h2>
+                <button class="icon-btn" id="calNextMonthBtn" aria-label="Next month">
+                  <i data-lucide="chevron-right"></i>
+                </button>
+              </div>
+              <div class="calendar-legend">
+                <span><i class="dot paid"></i> Paid</span>
+                <span><i class="dot pending"></i> Pending</span>
+                <span><i class="dot overdue"></i> Overdue</span>
+              </div>
+              <div class="calendar-weekdays">
+                <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+              </div>
+              <div class="calendar-grid" id="calendarGrid"></div>
+            </div>
+
+            <div class="card calendar-details-card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title" id="calSelectedDateTitle">Select a Date</h3>
+                  <p class="card-subtitle" id="calSelectedDateTotal">Click any date to inspect EMIs</p>
+                </div>
+              </div>
+              <div id="calSelectedDateList" class="item-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. ANALYTICS VIEW -->
+        <section class="view" id="view-analytics">
+          <div class="stats-grid compact">
+            <div class="stat-card">
+              <span class="stat-label">Total Repayment Pool</span>
+              <div class="stat-value" id="anTotalPool">₹0</div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Monthly Commitment</span>
+              <div class="stat-value" id="anMonthlyCommitment">₹0</div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Total Paid So Far</span>
+              <div class="stat-value text-success" id="anTotalPaid">₹0</div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Remaining Balance</span>
+              <div class="stat-value text-warning" id="anRemaining">₹0</div>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Paid vs Outstanding</h2>
+              </div>
+              <div class="chart-container doughnut-container">
+                <canvas id="paidOutstandingChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Monthly EMI Payments (12 Months)</h2>
+              </div>
+              <div class="chart-container">
+                <canvas id="monthlyBarChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mt-4">
+            <div class="card-header">
+              <h2 class="card-title">EMI-wise Repayment Progress</h2>
+            </div>
+            <div id="analyticsEmiBreakdown" class="progress-list"></div>
+          </div>
+        </section>
+
+        <!-- 6. SETTINGS VIEW -->
+        <section class="view" id="view-settings">
+          <div class="settings-grid">
+            <div class="card">
+              <h2 class="card-title mb-3">Appearance & Currency</h2>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">Theme</div>
+                  <div class="setting-desc">Switch between light and dark interface</div>
+                </div>
+                <select id="settingThemeSelect" class="select-input">
+                  <option value="light">Light</option>
+                  <option value="dark">Dark</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">Currency</div>
+                  <div class="setting-desc">Display currency for all amounts</div>
+                </div>
+                <select id="settingCurrencySelect" class="select-input">
+                  <option value="INR">INR (₹)</option>
+                  <option value="USD">USD ($)</option>
+                  <option value="EUR">EUR (€)</option>
+                  <option value="GBP">GBP (£)</option>
+                  <option value="AED">AED (د.إ)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title mb-3">Browser Notifications</h2>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">EMI Reminders</div>
+                  <div class="setting-desc">Due today, due tomorrow, and overdue alerts</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="settingNotifyToggle" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <p class="info-note mt-2">
+                <i data-lucide="info"></i>
+                <span>
+                  Note: Standard browser notifications only trigger while the <strong>EMI Mate</strong> tab is open in your browser. Background notifications require a Service Worker and push-notification server infrastructure.
+                </span>
+              </p>
+              <button class="btn btn-secondary btn-sm mt-3" id="testNotificationBtn">
+                <i data-lucide="bell-ring"></i>
+                Send Test Notification
+              </button>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title mb-3">Data Backup & Restore</h2>
+              <div class="setting-actions">
+                <button class="btn btn-primary" id="exportBackupBtn">
+                  <i data-lucide="download"></i>
+                  Export JSON Backup
+                </button>
+                <label class="btn btn-secondary file-btn">
+                  <i data-lucide="upload"></i>
+                  Import JSON Backup
+                  <input type="file" id="importBackupInput" accept=".json,application/json" hidden />
+                </label>
+              </div>
+              <p class="setting-desc mt-2">All data is stored privately inside your browser's Local Storage.</p>
+            </div>
+
+            <div class="card danger-zone">
+              <h2 class="card-title mb-3 text-danger">Danger Zone</h2>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">Clear All Data</div>
+                  <div class="setting-desc">Permanently delete all EMIs, payments, and preferences</div>
+                </div>
+                <button class="btn btn-danger btn-sm" id="clearAllDataBtn">
+                  <i data-lucide="trash-2"></i>
+                  Clear Data
+                </button>
+              </div>
+            </div>
+
+            <div class="card full-span">
+              <h2 class="card-title mb-2">About EMI Mate</h2>
+              <p class="setting-desc">
+                <strong>EMI Mate v1.0</strong> is a privacy-first, mobile-first personal EMI management app built with HTML5, CSS3, Vanilla JavaScript, Chart.js, and Local Storage. It handles month-end dates, leap years, duplicate-proof payment tracking, and interactive financial visualizations entirely on your device.
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <button class="bottom-nav-item active" data-view="dashboard">
+        <i data-lucide="layout-dashboard"></i>
+        <span>Home</span>
+      </button>
+      <button class="bottom-nav-item" data-view="emis">
+        <i data-lucide="credit-card"></i>
+        <span>EMIs</span>
+      </button>
+      <button class="bottom-nav-item" data-view="payments">
+        <i data-lucide="check-circle-2"></i>
+        <span>Payments</span>
+      </button>
+      <button class="bottom-nav-item" data-view="calendar">
+        <i data-lucide="calendar-days"></i>
+        <span>Calendar</span>
+      </button>
+      <button class="bottom-nav-item" data-view="analytics">
+        <i data-lucide="bar-chart-3"></i>
+        <span>Analytics</span>
+      </button>
+      <button class="bottom-nav-item" data-view="settings">
+        <i data-lucide="settings"></i>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL: Add / Edit EMI -->
+  <div class="modal-backdrop hidden" id="emiModal" role="dialog" aria-modal="true" aria-labelledby="emiModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="emiModalTitle">Add New EMI</h2>
+        <button class="icon-btn" data-close-modal="emiModal" aria-label="Close modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="emiForm" class="modal-body" novalidate>
+        <input type="hidden" id="emiId" />
+        <div class="form-grid">
+          <div class="form-group full-span">
+            <label for="emiName">EMI Name *</label>
+            <input type="text" id="emiName" placeholder="e.g., iPhone 17 No-Cost EMI" required />
+          </div>
+          <div class="form-group">
+            <label for="emiLender">Bank / Lender *</label>
+            <input type="text" id="emiLender" placeholder="e.g., HDFC Bank" required />
+          </div>
+          <div class="form-group">
+            <label for="emiCategory">Category *</label>
+            <select id="emiCategory" required>
+              <option value="Car Loan">Car Loan</option>
+              <option value="Personal Loan">Personal Loan</option>
+              <option value="Home Loan">Home Loan</option>
+              <option value="Credit Card">Credit Card</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="emiAmount">Monthly Installment *</label>
+            <input type="number" id="emiAmount" step="0.01" min="1" placeholder="e.g., 5000" required />
+          </div>
+          <div class="form-group">
+            <label for="emiOriginalAmount">Original Loan Amount (Optional)</label>
+            <input type="number" id="emiOriginalAmount" step="0.01" min="0" placeholder="e.g., 60000" />
+          </div>
+          <div class="form-group">
+            <label for="emiTenure">Total Tenure (Months) *</label>
+            <input type="number" id="emiTenure" min="1" max="480" placeholder="e.g., 12" required />
+          </div>
+          <div class="form-group">
+            <label for="emiFirstDate">First EMI Date *</label>
+            <input type="date" id="emiFirstDate" required />
+          </div>
+          <div class="form-group">
+            <label for="emiDueDay">Monthly Due Day (1–31) *</label>
+            <input type="number" id="emiDueDay" min="1" max="31" placeholder="e.g., 5" required />
+          </div>
+          <div class="form-group full-span">
+            <label for="emiNotes">Notes (Optional)</label>
+            <textarea id="emiNotes" rows="2" placeholder="Loan account number, auto-debit info, etc."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="emiModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveEmiBtn">Save EMI</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EMI Details -->
+  <div class="modal-backdrop hidden" id="emiDetailModal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2 id="detailModalTitle">EMI Details</h2>
+        <button class="icon-btn" data-close-modal="emiDetailModal" aria-label="Close modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body" id="emiDetailContent"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="emiDetailModal">Close</button>
+        <button type="button" class="btn btn-primary" id="detailEditBtn">Edit EMI</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
